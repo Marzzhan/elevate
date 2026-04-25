@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ELEVATE — Digital Social Lift</title>
+
+<!-- Tailwind CDN: zero install, full utility classes -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- React + ReactDOM via CDN -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<!-- Babel browser: transforms JSX on the fly -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+:root{
+  --y:#FACC15; --p:#A855F7; --pd:#7e22ce; --ink:#0a0a0a;
+  --paper:#fffbea; --cool:#f5f3ff; --coral:#fb7185;
+  --mint:#34d399; --sky:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Space Grotesk","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background-image:radial-gradient(var(--ink) 1px, transparent 1px);
+  background-size:24px 24px;opacity:.06;pointer-events:none;
+}
+h1,h2,h3{font-family:"Archivo Black","Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.02}
+::selection{background:var(--y);color:var(--ink)}
+*:focus-visible{outline:4px solid var(--p);outline-offset:3px}
+
+/* Neo-brutalism components */
+.nb-card{background:#fff;border:4px solid var(--ink);border-radius:6px;
+  box-shadow:8px 8px 0 0 var(--ink);padding:1.25rem;transition:transform .12s,box-shadow .12s}
+.nb-card:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 0 var(--ink)}
+.nb-card-yellow{background:var(--y)}
+.nb-card-purple{background:var(--p);color:#fff}
+.nb-card-paper{background:var(--cool)}
+
+.nb-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.95rem;
+  padding:.7rem 1.05rem;background:#fff;color:var(--ink);
+  border:4px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 0 var(--ink);
+  cursor:pointer;transition:transform .1s,box-shadow .1s,background .1s}
+.nb-btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 0 var(--ink)}
+.nb-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 0 var(--ink)}
+.nb-btn-primary{background:var(--y)}
+.nb-btn-secondary{background:var(--p);color:#fff}
+.nb-btn-ghost{background:transparent;box-shadow:none}
+.nb-btn-ghost:hover{background:#fde68a;box-shadow:4px 4px 0 0 var(--ink)}
+.nb-btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:4px 4px 0 0 var(--ink)!important}
+
+.nb-pill{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.05em;padding:.25rem .6rem;
+  border:3px solid var(--ink);border-radius:999px;background:#fff;box-shadow:3px 3px 0 0 var(--ink)}
+.nb-pill-yellow{background:var(--y)}
+.nb-pill-purple{background:var(--p);color:#fff}
+.nb-pill-mint{background:var(--mint)}
+.nb-pill-coral{background:var(--coral);color:#fff}
+.nb-pill-sky{background:var(--sky)}
+
+.nb-input,.nb-select{width:100%;background:#fff;border:4px solid var(--ink);border-radius:6px;
+  padding:.7rem .9rem;font-weight:600;font-size:.95rem;box-shadow:4px 4px 0 0 var(--ink)}
+.nb-input:focus,.nb-select:focus{outline:none;background:var(--y)}
+
+.nb-section-title{font-size:clamp(1.8rem,3.4vw,2.6rem);text-transform:uppercase;line-height:.95}
+.nb-section-sub{font-weight:600;color:#404040;max-width:64ch}
+
+.nb-nav{background:var(--ink);color:#fff;border-bottom:4px solid var(--ink)}
+.nb-nav-link{padding:.5rem .85rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+  border-radius:4px;cursor:pointer}
+.nb-nav-link[data-active="true"]{background:var(--y);color:var(--ink)}
+.nb-nav-link:hover:not([data-active="true"]){background:#1f1f1f}
+
+.verdict-reachable{background:var(--mint)}
+.verdict-stretch{background:var(--y)}
+.verdict-premium{background:var(--coral);color:#fff}
+
+.nb-ribbon{display:inline-block;padding:.25rem .6rem;background:var(--p);color:#fff;font-weight:900;
+  text-transform:uppercase;letter-spacing:.08em;transform:rotate(-2deg);
+  border:3px solid var(--ink);box-shadow:3px 3px 0 0 var(--ink)}
+
+.nb-skill-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .7rem;
+  background:var(--y);border:3px solid var(--ink);border-radius:4px;
+  box-shadow:3px 3px 0 0 var(--ink);font-weight:700;font-size:.85rem}
+
+.nb-meter{height:14px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.nb-meter-fill{height:100%;background:var(--p)}
+
+.nb-portfolio{background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 0 var(--ink)}
+.nb-village-banner{background:var(--ink);color:var(--y);
+  border-top:4px solid var(--y);border-bottom:4px solid var(--y);
+  font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+.village-mode body::before{display:none}
+.village-mode .nb-card,.village-mode .nb-btn,.village-mode .nb-pill,
+.village-mode .nb-skill-chip,.village-mode .nb-portfolio{box-shadow:3px 3px 0 0 var(--ink)!important}
+.village-mode *{animation:none!important;transition:none!important}
+.village-mode .nb-hide-on-village{display:none!important}
+.village-mode .nb-card-purple{background:#fff;color:var(--ink)}
+
+.nb-hr{border:0;border-top:3px solid var(--ink);margin:1rem 0}
+
+@media print{
+  .nb-no-print{display:none!important}
+  body{background:#fff}
+  body::before{display:none}
+  .nb-portfolio{box-shadow:none;border-width:2px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useMemo } = React;
+
+/* ============ TRANSLATIONS (EN/RU/KZ) ============ */
+const T = {
+EN:{
+  meta:{appName:"ELEVATE",tagline:"Your Digital Social Lift.",
+    mission:"From a village school to a Berlin lecture hall — ELEVATE pulls real cost data, real grants, and your real story into one decision engine.",
+    poweredBy:"Built for the Social Lift Hackathon"},
+  nav:{onboarding:"Start",analytics:"Choice",finance:"Finance",cv:"Shadow CV",portfolio:"Portfolio",
+    villageOn:"Low-Data ON",villageOff:"Low-Data OFF"},
+  onboarding:{title:"Tell us where you're standing.",
+    subtitle:"Two questions. We'll tune every grant, every cost, and every recommendation to your reality.",
+    origin:"Where do you live now?",originUrban:"City (Almaty / Astana / Shymkent)",
+    originRural:"Village or rural district (auyl)",goal:"What's the lift you want?",
+    goalAbroad:"Study abroad on a full scholarship",goalLocal:"Top KZ university via Rural Quota",
+    goalSkill:"Build a portfolio that beats grades",
+    grade:"Grade level",grade9:"9th grade",grade10:"10th grade",grade11:"11th grade",grade12:"Graduate",
+    cta:"Calibrate my lift"},
+  analytics:{title:"Cost of Choice",
+    subtitle:"Monthly student-tier costs in USD. Compare any city against your home base.",
+    rent:"Rent",food:"Food",transport:"Transport",health:"Health",total:"Total",
+    tuition:"Tuition / yr",stipend:"Stipend",verdict:"Verdict",
+    verdictReachable:"Reachable on a full grant",verdictStretch:"Stretch — grant + part-time",
+    verdictPremium:"Premium — full grant only",
+    sources:"Numbeo Q1 2025 · DAAD · Bolashak · KOSIS · TÜİK"},
+  finance:{title:"Funding Engine",
+    subtitle:"Every grant in your radius — from Bolashak to the Сельская квота.",
+    eligible:"You qualify",partial:"Partial fit",notyet:"Build first",apply:"How to apply",
+    deadline:"Deadline",coverage:"Coverage",stipend:"Monthly stipend",
+    requirements:"Requirements",yourMatch:"Your match score",
+    filterAll:"All grants",filterRural:"Rural-priority",filterAbroad:"Abroad",filterKz:"Inside KZ"},
+  cv:{title:"Shadow CV Generator",
+    subtitle:"The work you already do is your CV. We translate farming, sibling-care, and volunteer hours into reviewer-grade soft skills.",
+    addExperience:"Add an experience",pickType:"What did you do?",
+    duration:"How long?",duration_lt6:"Under 6 months",duration_6_24:"6–24 months",duration_gt24:"Over 2 years",
+    scale:"How many people / animals / hectares?",scaleSmall:"Small (just family)",
+    scaleMedium:"Medium (street, club, 10+)",scaleLarge:"Large (village, school, 50+)",
+    generate:"Translate to soft skills",reset:"Clear",preview:"Your Shadow CV",
+    previewEmpty:"Add your first experience above. Even one summer of cattle-tending generates 4 measurable skills.",
+    typeFarming:"🚜 Farming / livestock",typeSibling:"👶 Caring for siblings",
+    typeChores:"🛠 Household chores at scale",typeVolunteer:"🤝 Local volunteering",
+    typeMarket:"🏪 Selling at bazaar / online",typeRepair:"🔧 Repairing / building",
+    typeTeach:"🎓 Tutoring younger kids",typeSport:"🏆 Sports team / coaching",
+    skillsLabel:"Soft skills unlocked"},
+  skills:{Discipline:"Discipline",ResourceManagement:"Resource Management",Grit:"Grit",
+    Stewardship:"Stewardship",Caregiving:"Caregiving",Logistics:"Logistics",
+    FinancialLiteracy:"Financial Literacy",CommunityLeadership:"Community Leadership",
+    ProblemSolving:"Problem-Solving",Negotiation:"Negotiation",
+    ProjectManagement:"Project Management",Mentorship:"Mentorship",
+    PhysicalEndurance:"Physical Endurance",RiskManagement:"Risk Management"},
+  proofs:{
+    farming:"Managed daily livestock and crop cycles across {scale}; weather-driven decisions for {duration}.",
+    sibling:"Primary caregiver for {scale} younger siblings for {duration}.",
+    chores:"Ran a household-of-{scale} operations system for {duration}: budgeting, supply chain, maintenance.",
+    volunteer:"Organized community work in a group of {scale} for {duration}.",
+    market:"Sold goods at scale of {scale} for {duration}; pricing, objection handling, daily P&L.",
+    repair:"Repaired and built items for {duration} at scale {scale}; root-cause diagnostics.",
+    teach:"Tutored {scale} younger students for {duration}; lesson plans, weekly progress.",
+    sport:"Led / played in a team of {scale} for {duration}; sustained training, mentored juniors."},
+  portfolio:{title:"Automated Portfolio",
+    subtitle:"One page. Reviewer-ready. Print, email, or hand to a Bolashak alum.",
+    sectionProfile:"Profile",sectionGoal:"Goal & destination",sectionFinance:"Funding plan",
+    sectionSkills:"Soft-skill evidence",sectionAsk:"What I'm asking for",
+    printBtn:"🖨 Print / Save PDF",copyBtn:"Copy",copied:"Copied.",
+    defaultAsk:"Full-tuition scholarship, monthly stipend covering rent + food, mentorship from a graduate of the destination program."},
+  village:{banner:"Low-Data Village Mode is ON",
+    explainer:"Heavy charts and animations off. Grant text and quota checklist first — even on 2G."},
+  common:{back:"Back",next:"Next",monthly:"/mo",yearly:"/yr",free:"Free",full:"Full",partial:"Partial"}
+},
+RU:{
+  meta:{appName:"ELEVATE",tagline:"Твой цифровой социальный лифт.",
+    mission:"От сельской школы до аудитории в Берлине — ELEVATE собирает реальные расходы, реальные гранты и твою настоящую историю в одну систему решений.",
+    poweredBy:"Создано для хакатона Social Lift"},
+  nav:{onboarding:"Старт",analytics:"Выбор",finance:"Финансы",cv:"Теневое CV",portfolio:"Портфолио",
+    villageOn:"Эконом ВКЛ",villageOff:"Эконом ВЫКЛ"},
+  onboarding:{title:"Скажи, откуда ты стартуешь.",
+    subtitle:"Два вопроса. Мы подстроим каждый грант и совет под твою реальность.",
+    origin:"Где ты живёшь?",originUrban:"Город (Алматы / Астана / Шымкент)",
+    originRural:"Село или район (ауыл)",goal:"Какой подъём тебе нужен?",
+    goalAbroad:"Учёба за границей по полному гранту",goalLocal:"Топ-вуз КЗ по сельской квоте",
+    goalSkill:"Портфолио, которое весит больше оценок",
+    grade:"Класс",grade9:"9 класс",grade10:"10 класс",grade11:"11 класс",grade12:"Выпускник",
+    cta:"Калибровать мой лифт"},
+  analytics:{title:"Цена выбора",
+    subtitle:"Месячные расходы студента в USD. Сравни любой город со своей точкой отсчёта.",
+    rent:"Аренда",food:"Еда",transport:"Транспорт",health:"Медстраховка",total:"Итого",
+    tuition:"Обучение / год",stipend:"Стипендия",verdict:"Вердикт",
+    verdictReachable:"Достижимо при полном гранте",verdictStretch:"На грани — грант + работа",
+    verdictPremium:"Премиум — только полный грант",
+    sources:"Numbeo Q1 2025 · DAAD · Болашак · KOSIS · TÜİK"},
+  finance:{title:"Финансовый движок",
+    subtitle:"Каждый грант в твоём радиусе — от Болашак до Сельской квоты.",
+    eligible:"Подходишь",partial:"Частично",notyet:"Сначала прокачай",apply:"Как подать",
+    deadline:"Дедлайн",coverage:"Покрытие",stipend:"Стипендия",requirements:"Требования",
+    yourMatch:"Твой матч-скор",filterAll:"Все",filterRural:"Сельские",filterAbroad:"Заграница",filterKz:"Внутри КЗ"},
+  cv:{title:"Генератор Теневого CV",
+    subtitle:"Работа, которую ты уже делаешь — это и есть CV. Мы переводим её на язык приёмных комиссий.",
+    addExperience:"Добавить опыт",pickType:"Что ты делал(а)?",duration:"Сколько по времени?",
+    duration_lt6:"Меньше 6 месяцев",duration_6_24:"6–24 месяца",duration_gt24:"Больше 2 лет",
+    scale:"Сколько людей / животных / гектаров?",scaleSmall:"Мало (только семья)",
+    scaleMedium:"Средне (10+)",scaleLarge:"Много (село, 50+)",
+    generate:"Перевести в soft skills",reset:"Очистить",preview:"Твоё Теневое CV",
+    previewEmpty:"Добавь хотя бы один опыт. Даже одно лето с овцами — 4 навыка.",
+    typeFarming:"🚜 Хозяйство / скот",typeSibling:"👶 Уход за младшими",
+    typeChores:"🛠 Большое домашнее хозяйство",typeVolunteer:"🤝 Волонтёрство",
+    typeMarket:"🏪 Базар / онлайн",typeRepair:"🔧 Ремонт / стройка",
+    typeTeach:"🎓 Репетиторство",typeSport:"🏆 Спорт",
+    skillsLabel:"Открытые soft skills"},
+  skills:{Discipline:"Дисциплина",ResourceManagement:"Управление ресурсами",Grit:"Стойкость",
+    Stewardship:"Ответственность",Caregiving:"Забота",Logistics:"Логистика",
+    FinancialLiteracy:"Финграмотность",CommunityLeadership:"Лидерство",
+    ProblemSolving:"Решение задач",Negotiation:"Переговоры",
+    ProjectManagement:"Проектное управление",Mentorship:"Менторство",
+    PhysicalEndurance:"Выносливость",RiskManagement:"Управление риском"},
+  proofs:{
+    farming:"Управлял(а) скотом и посевами на масштабе {scale}; решения по погоде {duration}.",
+    sibling:"Основной опекун для {scale} младших в течение {duration}.",
+    chores:"Вёл(а) домохозяйство {scale} в течение {duration}: бюджет, базар, ремонт.",
+    volunteer:"Организовывал(а) работу в группе {scale} в течение {duration}.",
+    market:"Торговал(а) на масштабе {scale} в течение {duration}; цены, возражения, P&L.",
+    repair:"Ремонт и сборка {duration} на масштабе {scale}.",
+    teach:"Подтягивал(а) {scale} учеников {duration}; план уроков, отчёт родителям.",
+    sport:"Команда {scale} в течение {duration}; режим, наставничество, давление."},
+  portfolio:{title:"Авто-портфолио",
+    subtitle:"Одна страница. Готова к ревью.",
+    sectionProfile:"Профиль",sectionGoal:"Цель",sectionFinance:"Финплан",
+    sectionSkills:"Soft skills",sectionAsk:"Что прошу",
+    printBtn:"🖨 Печать / PDF",copyBtn:"Копия",copied:"Скопировано.",
+    defaultAsk:"Полное покрытие обучения, ежемесячная стипендия, ментор-выпускник."},
+  village:{banner:"Сельский режим ВКЛЮЧЁН",
+    explainer:"Графика отключена. Сначала текст по грантам и Сельской квоте — даже на 2G."},
+  common:{back:"Назад",next:"Далее",monthly:"/мес",yearly:"/год",free:"Бесплатно",full:"Полностью",partial:"Частично"}
+},
+KZ:{
+  meta:{appName:"ELEVATE",tagline:"Сенің цифрлық әлеуметтік лифтің.",
+    mission:"Ауыл мектебінен Берлин аудиториясына дейін — ELEVATE нақты шығынды, нақты гранттарды және сенің тарихыңды бір жүйеге жинайды.",
+    poweredBy:"Social Lift хакатоны үшін"},
+  nav:{onboarding:"Бастау",analytics:"Таңдау",finance:"Қаржы",cv:"Көлеңке CV",portfolio:"Портфолио",
+    villageOn:"Аз трафик ҚОСУ",villageOff:"Аз трафик ӨШІРУ"},
+  onboarding:{title:"Қайдан бастап тұрсың?",
+    subtitle:"Екі сұрақ. Әр гранты мен кеңесті сенің жағдайыңа келтіреміз.",
+    origin:"Қазір қайда тұрасың?",originUrban:"Қала (Алматы / Астана / Шымкент)",
+    originRural:"Ауыл немесе аудан",goal:"Қандай көтерілу керек?",
+    goalAbroad:"Толық грантпен шетелде оқу",goalLocal:"Ауыл квотасымен ҚР үздік ЖОО",
+    goalSkill:"Бағадан ауыр портфолио",
+    grade:"Сынып",grade9:"9 сынып",grade10:"10 сынып",grade11:"11 сынып",grade12:"Түлек",
+    cta:"Лифтімді баптау"},
+  analytics:{title:"Таңдаудың бағасы",
+    subtitle:"Айлық студенттік шығын USD-да. Кез келген қаланы салыстыр.",
+    rent:"Жалдау",food:"Тамақ",transport:"Көлік",health:"Медсақтандыру",total:"Жиын",
+    tuition:"Оқу / жыл",stipend:"Стипендия",verdict:"Қорытынды",
+    verdictReachable:"Толық грантпен қол жетімді",verdictStretch:"Шегінде — грант + жұмыс",
+    verdictPremium:"Премиум — тек толық грант",
+    sources:"Numbeo Q1 2025 · DAAD · Болашақ · KOSIS · TÜİK"},
+  finance:{title:"Қаржы қозғалтқышы",
+    subtitle:"Радиусыңдағы әр грант — Болашақтан Сельская квотаға дейін.",
+    eligible:"Сәйкессің",partial:"Жартылай",notyet:"Алдымен дайындал",apply:"Қалай тапсыру",
+    deadline:"Соңғы күн",coverage:"Қамту",stipend:"Стипендия",requirements:"Талаптар",
+    yourMatch:"Сәйкестік ұпайың",filterAll:"Барлығы",filterRural:"Ауылдық",filterAbroad:"Шетел",filterKz:"ҚР іші"},
+  cv:{title:"Көлеңке CV генераторы",
+    subtitle:"Сен жасаған жұмыс — сенің CV-ың. Біз оны қабылдау комиссиясы оқитын тілге аударамыз.",
+    addExperience:"Тәжірибе қосу",pickType:"Не істедің?",duration:"Қанша уақыт?",
+    duration_lt6:"6 айдан аз",duration_6_24:"6–24 ай",duration_gt24:"2 жылдан көп",
+    scale:"Қанша адам / мал / гектар?",scaleSmall:"Аз (тек отбасы)",
+    scaleMedium:"Орташа (10+)",scaleLarge:"Көп (ауыл, 50+)",
+    generate:"Soft skills-ке аудару",reset:"Тазалау",preview:"Сенің Көлеңке CV-ың",
+    previewEmpty:"Бір тәжірибе қос. Малмен бір жаз — 4 өлшемді дағды.",
+    typeFarming:"🚜 Шаруашылық / мал",typeSibling:"👶 Кішілерге қарау",
+    typeChores:"🛠 Үлкен үй шаруашылығы",typeVolunteer:"🤝 Волонтёр",
+    typeMarket:"🏪 Базар / онлайн",typeRepair:"🔧 Жөндеу / құрылыс",
+    typeTeach:"🎓 Сабақ беру",typeSport:"🏆 Спорт",
+    skillsLabel:"Ашылған soft skills"},
+  skills:{Discipline:"Тәртіп",ResourceManagement:"Ресурсты басқару",Grit:"Төзімділік",
+    Stewardship:"Жауаптылық",Caregiving:"Қамқорлық",Logistics:"Логистика",
+    FinancialLiteracy:"Қаржы сауаттылығы",CommunityLeadership:"Көшбасшылық",
+    ProblemSolving:"Мәселе шешу",Negotiation:"Келіссөз",
+    ProjectManagement:"Жобалық басқару",Mentorship:"Тәлімгерлік",
+    PhysicalEndurance:"Дене төзімділігі",RiskManagement:"Тәуекелді басқару"},
+  proofs:{
+    farming:"{scale} ауқымында мал мен егін циклін {duration} басқардым.",
+    sibling:"{duration} ішінде {scale} інім/қарындасыма басты қамқоршы болдым.",
+    chores:"{duration} бойы {scale} үйдің операциясын жүргіздім: бюджет, базар, жөндеу.",
+    volunteer:"{duration} ішінде {scale} топта қоғамдық жұмысты ұйымдастырдым.",
+    market:"{duration} бойы {scale} ауқымда сауда жасадым.",
+    repair:"{duration} бойы {scale} ауқымда жөндеу/құрылым.",
+    teach:"{duration} ішінде {scale} оқушыға сабақ бердім.",
+    sport:"{duration} бойы {scale} командада ойнадым/жетекшілік еттім."},
+  portfolio:{title:"Авто-портфолио",
+    subtitle:"Бір бет. Ревьюге дайын.",
+    sectionProfile:"Профиль",sectionGoal:"Мақсат",sectionFinance:"Қаржы жоспары",
+    sectionSkills:"Soft skills",sectionAsk:"Не сұрап тұрмын",
+    printBtn:"🖨 Басып шығару",copyBtn:"Көшіру",copied:"Көшірілді.",
+    defaultAsk:"Толық оқу ақысы, ай сайын стипендия, түлек ментор."},
+  village:{banner:"Ауылдық режим ҚОСУЛЫ",
+    explainer:"Графика өшірулі. Алдымен грант мәтіні және Сельская квота — 2G-де де."},
+  common:{back:"Артқа",next:"Әрі",monthly:"/ай",yearly:"/жыл",free:"Тегін",full:"Толық",partial:"Жартылай"}
+}
+};
+
+const LANGS=["EN","RU","KZ"];
+const t = (lang)=>{
+  return (path,vars)=>{
+    const segs=path.split(".");
+    const dig=(o)=>segs.reduce((a,k)=>a==null?a:a[k],o);
+    let v = dig(T[lang]) ?? dig(T.EN) ?? path;
+    if(vars && typeof v==="string"){
+      Object.entries(vars).forEach(([k,x])=>{v=v.replace(new RegExp(`\\{${k}\\}`,"g"),x);});
+    }
+    return v;
+  };
+};
+
+/* ============ DATA ============ */
+const COL=[
+  {id:"almaty",city:"Almaty",country:"Kazakhstan",flag:"🇰🇿",rent:280,food:180,transport:25,health:20,tuition:1800,stipend:100},
+  {id:"astana",city:"Astana",country:"Kazakhstan",flag:"🇰🇿",rent:340,food:200,transport:25,health:20,tuition:2100,stipend:100},
+  {id:"newyork",city:"New York",country:"USA",flag:"🇺🇸",rent:1450,food:480,transport:132,health:220,tuition:28000,stipend:0},
+  {id:"boston",city:"Boston",country:"USA",flag:"🇺🇸",rent:1300,food:450,transport:90,health:200,tuition:24000,stipend:0},
+  {id:"london",city:"London",country:"UK",flag:"🇬🇧",rent:1380,food:380,transport:200,health:60,tuition:22000,stipend:0},
+  {id:"manchester",city:"Manchester",country:"UK",flag:"🇬🇧",rent:720,food:320,transport:90,health:60,tuition:18000,stipend:0},
+  {id:"berlin",city:"Berlin",country:"Germany",flag:"🇩🇪",rent:680,food:280,transport:49,health:130,tuition:350,stipend:992},
+  {id:"munich",city:"Munich",country:"Germany",flag:"🇩🇪",rent:880,food:320,transport:65,health:130,tuition:350,stipend:992},
+  {id:"seoul",city:"Seoul",country:"South Korea",flag:"🇰🇷",rent:560,food:320,transport:55,health:50,tuition:4500,stipend:900},
+  {id:"istanbul",city:"Istanbul",country:"Turkey",flag:"🇹🇷",rent:380,food:220,transport:35,health:25,tuition:1500,stipend:200},
+  {id:"ankara",city:"Ankara",country:"Turkey",flag:"🇹🇷",rent:280,food:200,transport:30,health:25,tuition:1300,stipend:200},
+];
+
+const GRANTS=[
+  {id:"bolashak",name:"Bolashak",country:"🌍 Worldwide (KZ-funded)",level:["Master","PhD"],coverage:"full",stipendUsd:1100,deadline:"April / October waves",
+   requirements:["KZ citizenship","Top university offer","IELTS 6.5+","5-year work-back"],apply:"https://bolashak.gov.kz",tags:["abroad"],ruralBoost:5},
+  {id:"ruralquota",name:"Сельская квота / Rural Quota",country:"🇰🇿 Kazakhstan",level:["Bachelor"],coverage:"full",stipendUsd:100,deadline:"ENT: March–May",
+   requirements:["Rural registration","Rural school graduate","Pass UNT/ENT","Priority specialties"],apply:"https://enic-kazakhstan.edu.kz",tags:["kz","rural"],ruralBoost:50},
+  {id:"daad",name:"DAAD Study Scholarship",country:"🇩🇪 Germany",level:["Master","PhD"],coverage:"full",stipendUsd:992,deadline:"October–November",
+   requirements:["Bachelor (top 25%)","Motivation letter","B2 German or English program","2 references"],apply:"https://daad.de/scholarships",tags:["abroad"],ruralBoost:10},
+  {id:"gks",name:"GKS — Korean Government",country:"🇰🇷 South Korea",level:["Bachelor","Master","PhD"],coverage:"full",stipendUsd:900,deadline:"February / September",
+   requirements:["Under 25 (BA) / 40 (MA)","GPA 80%+","TOPIK 3+ or English program","Health cert"],apply:"https://niied.go.kr",tags:["abroad"],ruralBoost:8},
+  {id:"turkiye",name:"Türkiye Bursları",country:"🇹🇷 Turkey",level:["Bachelor","Master","PhD"],coverage:"full",stipendUsd:200,deadline:"January–February",
+   requirements:["Country quota","70%+ GPA (BA)","Statement of purpose","Under 21 for BA"],apply:"https://turkiyeburslari.gov.tr",tags:["abroad"],ruralBoost:8},
+  {id:"chevening",name:"Chevening (UK)",country:"🇬🇧 UK",level:["Master"],coverage:"full",stipendUsd:1500,deadline:"August–November",
+   requirements:["2 yrs experience","3 UK offers","IELTS 6.5+","2-yr return-home"],apply:"https://chevening.org",tags:["abroad"],ruralBoost:6},
+];
+
+const RULES={
+  farming:{icon:"🚜",base:["Discipline","Stewardship","PhysicalEndurance","RiskManagement"],long:["Grit"],large:["ResourceManagement"]},
+  sibling:{icon:"👶",base:["Caregiving","Logistics","ProblemSolving"],long:["Mentorship"],large:["ProjectManagement"]},
+  chores:{icon:"🛠",base:["ResourceManagement","FinancialLiteracy","Logistics"],long:["Discipline"],large:["ProjectManagement"]},
+  volunteer:{icon:"🤝",base:["CommunityLeadership","Negotiation","ProjectManagement"],long:["Mentorship"],large:["FinancialLiteracy"]},
+  market:{icon:"🏪",base:["Negotiation","FinancialLiteracy","ProblemSolving"],long:["Grit"],large:["RiskManagement"]},
+  repair:{icon:"🔧",base:["ProblemSolving","ResourceManagement","ProjectManagement"],long:["Stewardship"],large:["RiskManagement"]},
+  teach:{icon:"🎓",base:["Mentorship","ProjectManagement","Discipline"],long:["CommunityLeadership"],large:["ProblemSolving"]},
+  sport:{icon:"🏆",base:["Grit","Discipline","PhysicalEndurance"],long:["Mentorship"],large:["CommunityLeadership"]},
+};
+
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ============ APP ============ */
+function App(){
+  const [lang,setLang]=useState("EN");
+  const [village,setVillage]=useState(false);
+  const [screen,setScreen]=useState("onboarding");
+  const [profile,setProfile]=useState({origin:null,grade:null,goal:null});
+  const [entries,setEntries]=useState([]);
+  const [cityId,setCityId]=useState("berlin");
+  const tt = useMemo(()=>t(lang),[lang]);
+
+  useEffect(()=>{
+    const r=document.documentElement;
+    if(village) r.classList.add("village-mode"); else r.classList.remove("village-mode");
+  },[village]);
+
+  const screens=["onboarding","analytics","finance","cv","portfolio"];
+  const ready=!!profile.goal;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Nav tt={tt} lang={lang} setLang={setLang} village={village} setVillage={setVillage}
+        screen={screen} setScreen={setScreen} screens={screens} ready={ready}/>
+      {village && (
+        <div className="nb-village-banner px-4 py-2 text-sm">
+          📵 {tt("village.banner")} — {tt("village.explainer")}
+        </div>
+      )}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+        {screen==="onboarding" && <Onboarding tt={tt} profile={profile} setProfile={setProfile} onDone={()=>setScreen("analytics")}/>}
+        {screen==="analytics" && <Analytics tt={tt} village={village} cityId={cityId} setCityId={setCityId} onNext={()=>setScreen("finance")}/>}
+        {screen==="finance" && <Finance tt={tt} profile={profile} onNext={()=>setScreen("cv")}/>}
+        {screen==="cv" && <ShadowCV tt={tt} entries={entries} setEntries={setEntries} onNext={()=>setScreen("portfolio")}/>}
+        {screen==="portfolio" && <Portfolio tt={tt} profile={profile} entries={entries} cityId={cityId}/>}
+      </main>
+      <footer className="mt-10 border-t-4 border-black bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase text-zinc-700">
+          <span>{tt("meta.appName")} · {tt("meta.tagline")}</span>
+          <span>{tt("meta.poweredBy")} · v0.1 MVP</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function Nav({tt,lang,setLang,village,setVillage,screen,setScreen,screens,ready}){
+  return (
+    <header className="nb-nav sticky top-0 z-30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 cursor-pointer" onClick={()=>setScreen("onboarding")}>
+          <div className="w-9 h-9 rounded-md grid place-items-center text-black" style={{background:"var(--y)"}}>📈</div>
+          <div className="leading-tight">
+            <div className="text-lg font-extrabold">{tt("meta.appName")}</div>
+            <div className="text-[11px] text-yellow-300 uppercase tracking-widest">{tt("meta.tagline")}</div>
+          </div>
+        </div>
+        <nav className="hidden md:flex items-center gap-1 ml-4">
+          {screens.map(s=>(
+            <div key={s} className="nb-nav-link" data-active={screen===s}
+              style={{opacity:!ready && s!=="onboarding"?.45:1, cursor:!ready && s!=="onboarding"?"not-allowed":"pointer"}}
+              onClick={()=>{ if(s==="onboarding"||ready) setScreen(s); }}>
+              {tt(`nav.${s}`)}
+            </div>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-zinc-900 border-2 border-yellow-300 rounded-md p-1">
+            <span className="text-yellow-300 text-xs font-bold ml-1">🌐</span>
+            {LANGS.map(l=>(
+              <button key={l} onClick={()=>setLang(l)} className="px-2 py-0.5 rounded text-xs font-bold"
+                style={{background:lang===l?"var(--y)":"transparent",color:lang===l?"#000":"#fde68a"}}>{l}</button>
+            ))}
+          </div>
+          <button onClick={()=>setVillage(v=>!v)} className="nb-btn nb-btn-primary !py-1.5 !px-2 !text-xs">
+            {village?"📵":"📶"} {village?tt("nav.villageOn"):tt("nav.villageOff")}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Onboarding({tt,profile,setProfile,onDone}){
+  const ready=profile.origin && profile.grade && profile.goal;
+  return (
+    <section className="grid lg:grid-cols-12 gap-6">
+      <div className="lg:col-span-7 space-y-6">
+        <div>
+          <div className="nb-ribbon mb-3">{tt("meta.poweredBy")}</div>
+          <h1 className="nb-section-title">{tt("meta.appName")}. <span style={{color:"var(--pd)"}}>{tt("meta.tagline")}</span></h1>
+          <p className="nb-section-sub mt-3 text-base sm:text-lg">{tt("meta.mission")}</p>
+        </div>
+        <div className="nb-card nb-card-paper">
+          <h2 className="text-xl font-extrabold uppercase mb-4">{tt("onboarding.title")}</h2>
+          <p className="nb-section-sub mb-6">{tt("onboarding.subtitle")}</p>
+          <Picker label={tt("onboarding.origin")} value={profile.origin} onChange={v=>setProfile(p=>({...p,origin:v}))}
+            options={[{id:"urban",label:"🏙 "+tt("onboarding.originUrban")},{id:"rural",label:"🌾 "+tt("onboarding.originRural")}]}/>
+          <Picker label={tt("onboarding.grade")} value={profile.grade} onChange={v=>setProfile(p=>({...p,grade:v}))}
+            options={[{id:"9",label:tt("onboarding.grade9")},{id:"10",label:tt("onboarding.grade10")},{id:"11",label:tt("onboarding.grade11")},{id:"12",label:tt("onboarding.grade12")}]}/>
+          <Picker label={tt("onboarding.goal")} value={profile.goal} onChange={v=>setProfile(p=>({...p,goal:v}))}
+            options={[{id:"abroad",label:"🌍 "+tt("onboarding.goalAbroad")},{id:"local",label:"🛡 "+tt("onboarding.goalLocal")},{id:"skill",label:"✨ "+tt("onboarding.goalSkill")}]}/>
+          <button disabled={!ready} onClick={onDone} className="nb-btn nb-btn-secondary mt-6">{tt("onboarding.cta")} →</button>
+        </div>
+      </div>
+      <aside className="lg:col-span-5 space-y-4">
+        <div className="nb-card nb-card-yellow">
+          <h3 className="font-extrabold uppercase mb-2">🎯 Choice → Finance → Pack</h3>
+          <ol className="space-y-2 text-sm font-semibold">
+            <li>1. Compare 11 cities · 4 cost lines.</li>
+            <li>2. Match to 6 real grants — incl. Сельская квота.</li>
+            <li>3. Translate village work into reviewer-grade soft skills.</li>
+            <li>4. One-page portfolio. Print-ready.</li>
+          </ol>
+        </div>
+        <div className="nb-card nb-card-purple">
+          <h3 className="font-extrabold uppercase mb-2">🔥 For rural students</h3>
+          <p className="text-sm font-semibold leading-relaxed">Toggle <b>Village Mode</b> top-right. Charts off, deadlines first, quota checklist visible — works on 2G.</p>
+        </div>
+      </aside>
+    </section>
+  );
+}
+
+function Picker({label,options,value,onChange}){
+  return (
+    <div className="mb-5">
+      <div className="text-xs font-extrabold uppercase tracking-wider mb-2 text-zinc-700">{label}</div>
+      <div className="flex flex-wrap gap-2">
+        {options.map(o=>(
+          <button key={o.id} onClick={()=>onChange(o.id)} className="nb-btn !py-2"
+            style={{background:value===o.id?"var(--y)":"#fff"}}>{o.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Analytics({tt,village,cityId,setCityId,onNext}){
+  const baseline=COL.find(c=>c.id==="almaty");
+  const sel=COL.find(c=>c.id===cityId)||baseline;
+  const total=c=>c.rent+c.food+c.transport+c.health;
+  const ratio=total(sel)/total(baseline);
+  const vKey=ratio>3?"verdictPremium":ratio>1.6?"verdictStretch":"verdictReachable";
+  const vClass=ratio>3?"verdict-premium":ratio>1.6?"verdict-stretch":"verdict-reachable";
+  return (
+    <section className="space-y-6">
+      <header className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <span className="nb-pill nb-pill-yellow">📊 CHOICE</span>
+          <h2 className="nb-section-title mt-2">{tt("analytics.title")}</h2>
+          <p className="nb-section-sub mt-2">{tt("analytics.subtitle")}</p>
+        </div>
+        <button onClick={onNext} className="nb-btn nb-btn-secondary">{tt("nav.finance")} →</button>
+      </header>
+      <div className="grid lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+          {COL.map(c=>{
+            const tot=total(c);
+            const active=c.id===cityId;
+            return (
+              <button key={c.id} onClick={()=>setCityId(c.id)} className="nb-card text-left"
+                style={{background:active?"var(--y)":"#fff"}}>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="text-xl font-extrabold">{c.flag} {c.city}</div>
+                  <span className="nb-pill">${tot}{tt("common.monthly")}</span>
+                </div>
+                <div className="text-xs font-bold uppercase text-zinc-600 mb-3">{c.country}</div>
+                <Bars c={c} tt={tt} village={village}/>
+              </button>
+            );
+          })}
+        </div>
+        <aside className="lg:col-span-4">
+          <div className="nb-card nb-card-paper sticky top-24">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-zinc-600">{tt("analytics.verdict")}</div>
+            <h3 className="text-2xl font-extrabold mt-1">{sel.flag} {sel.city} vs. 🇰🇿 {baseline.city}</h3>
+            <div className={"mt-3 p-3 rounded-md border-4 border-black font-extrabold uppercase "+vClass}>
+              {tt("analytics."+vKey)}
+            </div>
+            <hr className="nb-hr"/>
+            <Row label={tt("analytics.total")} value={"$"+total(sel)}/>
+            <Row label={`${sel.city} ÷ ${baseline.city}`} value={ratio.toFixed(2)+"×"}/>
+            <Row label={tt("analytics.tuition")} value={sel.tuition===0?tt("common.free"):"$"+sel.tuition+tt("common.yearly")}/>
+            <Row label={tt("analytics.stipend")} value={sel.stipend>0?"$"+sel.stipend+tt("common.monthly"):tt("common.free")}/>
+            <div className="mt-3 text-[11px] text-zinc-500 font-mono">{tt("analytics.sources")}</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function Bars({c,tt,village}){
+  const items=[
+    {k:"rent",v:c.rent,color:"var(--p)"},
+    {k:"food",v:c.food,color:"var(--y)"},
+    {k:"transport",v:c.transport,color:"var(--sky)"},
+    {k:"health",v:c.health,color:"var(--coral)"},
+  ];
+  const max=Math.max(...items.map(i=>i.v));
+  return (
+    <div className="space-y-1.5">
+      {items.map(i=>(
+        <div key={i.k} className="flex items-center gap-2 text-xs font-bold">
+          <span className="w-20 uppercase text-zinc-700">{tt("analytics."+i.k)}</span>
+          {!village && (
+            <div className="flex-1 h-3 border-2 border-black rounded-sm bg-white overflow-hidden">
+              <div style={{width:(i.v/max*100)+"%",background:i.color,height:"100%"}}/>
+            </div>
+          )}
+          <span className="w-12 text-right">${i.v}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Row({label,value}){
+  return (
+    <div className="flex items-center justify-between py-1.5 text-sm">
+      <span className="text-zinc-700 font-bold">{label}</span>
+      <span className="font-extrabold">{value}</span>
+    </div>
+  );
+}
+
+function Finance({tt,profile,onNext}){
+  const [filter,setFilter]=useState("all");
+  const score=g=>{
+    let s=50;
+    if(profile.origin==="rural") s+=g.ruralBoost;
+    if(profile.goal==="abroad" && g.tags.includes("abroad")) s+=25;
+    if(profile.goal==="local" && g.tags.includes("kz")) s+=30;
+    if(g.id==="ruralquota" && (profile.grade==="11"||profile.grade==="12")) s+=10;
+    if(g.id!=="ruralquota" && profile.grade==="12") s+=5;
+    return Math.min(100,s);
+  };
+  const scored=GRANTS.map(g=>({...g,score:score(g)})).sort((a,b)=>b.score-a.score);
+  const filtered=scored.filter(g=>{
+    if(filter==="all") return true;
+    if(filter==="rural") return g.tags.includes("rural")||g.ruralBoost>=10;
+    if(filter==="abroad") return g.tags.includes("abroad");
+    if(filter==="kz") return g.tags.includes("kz");
+  });
+  return (
+    <section className="space-y-6">
+      <header className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <span className="nb-pill nb-pill-purple">💰 FINANCE</span>
+          <h2 className="nb-section-title mt-2">{tt("finance.title")}</h2>
+          <p className="nb-section-sub mt-2">{tt("finance.subtitle")}</p>
+        </div>
+        <button onClick={onNext} className="nb-btn nb-btn-secondary">{tt("nav.cv")} →</button>
+      </header>
+      <div className="flex flex-wrap gap-2">
+        {[["all","filterAll"],["rural","filterRural"],["abroad","filterAbroad"],["kz","filterKz"]].map(([k,key])=>(
+          <button key={k} onClick={()=>setFilter(k)} className="nb-btn !py-2 !text-xs"
+            style={{background:filter===k?"var(--p)":"#fff",color:filter===k?"#fff":"#000"}}>
+            {tt("finance."+key)}
+          </button>
+        ))}
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        {filtered.map(g=><GrantCard key={g.id} g={g} tt={tt}/>)}
+      </div>
+    </section>
+  );
+}
+
+function GrantCard({g,tt}){
+  const tier=g.score>=80?"eligible":g.score>=55?"partial":"notyet";
+  const cls=tier==="eligible"?"nb-pill-mint":tier==="partial"?"nb-pill-yellow":"nb-pill-coral";
+  return (
+    <article className="nb-card">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-extrabold leading-tight">{g.name}</h3>
+          <div className="text-xs text-zinc-600 font-bold uppercase">{g.country} · {g.level.join(" / ")}</div>
+        </div>
+        <span className={"nb-pill "+cls}>{tt("finance."+tier)}</span>
+      </header>
+      <div className="mt-3">
+        <div className="flex items-center justify-between text-xs font-extrabold uppercase">
+          <span>{tt("finance.yourMatch")}</span><span>{g.score}/100</span>
+        </div>
+        <div className="nb-meter mt-1"><div className="nb-meter-fill" style={{width:g.score+"%"}}/></div>
+      </div>
+      <hr className="nb-hr"/>
+      <Row label={tt("finance.coverage")} value={tt("common."+g.coverage)}/>
+      <Row label={tt("finance.stipend")} value={"$"+g.stipendUsd+tt("common.monthly")}/>
+      <Row label={tt("finance.deadline")} value={g.deadline}/>
+      <div className="mt-3">
+        <div className="text-xs font-extrabold uppercase mb-1 text-zinc-700">{tt("finance.requirements")}</div>
+        <ul className="list-disc list-inside text-sm font-semibold space-y-0.5">
+          {g.requirements.map((r,i)=><li key={i}>{r}</li>)}
+        </ul>
+      </div>
+      <a href={g.apply} target="_blank" rel="noreferrer" className="nb-btn nb-btn-primary mt-4">
+        {tt("finance.apply")} →
+      </a>
+    </article>
+  );
+}
+
+function ShadowCV({tt,entries,setEntries,onNext}){
+  const [draft,setDraft]=useState({type:"farming",duration:"6_24",scale:"Medium"});
+  const dur={lt6:tt("cv.duration_lt6"),"6_24":tt("cv.duration_6_24"),gt24:tt("cv.duration_gt24")};
+  const sca={Small:tt("cv.scaleSmall"),Medium:tt("cv.scaleMedium"),Large:tt("cv.scaleLarge")};
+  const compute=d=>{
+    const r=RULES[d.type];
+    const out=[...r.base];
+    if(d.duration==="gt24") out.push(...r.long);
+    if(d.scale==="Large") out.push(...r.large);
+    return [...new Set(out)];
+  };
+  const proof=d=>tt("proofs."+d.type,{duration:dur[d.duration],scale:sca[d.scale]});
+  const add=()=>{
+    const e={id:Date.now()+"_"+Math.random(),...draft,skills:compute(draft),proof:proof(draft)};
+    setEntries(p=>[...p,e]);
+  };
+  const all=[...new Set(entries.flatMap(e=>e.skills))];
+  const types=["farming","sibling","chores","volunteer","market","repair","teach","sport"];
+  return (
+    <section className="space-y-6">
+      <header className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <span className="nb-pill nb-pill-coral">✨ WOW</span>
+          <h2 className="nb-section-title mt-2">{tt("cv.title")}</h2>
+          <p className="nb-section-sub mt-2">{tt("cv.subtitle")}</p>
+        </div>
+        <button onClick={onNext} className="nb-btn nb-btn-secondary">{tt("nav.portfolio")} →</button>
+      </header>
+      <div className="grid lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 nb-card nb-card-paper">
+          <h3 className="font-extrabold uppercase mb-3">{tt("cv.addExperience")}</h3>
+          <div className="text-xs font-extrabold uppercase mb-1 text-zinc-700">{tt("cv.pickType")}</div>
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            {types.map(typ=>(
+              <button key={typ} onClick={()=>setDraft(d=>({...d,type:typ}))} className="nb-btn !py-2 !text-xs"
+                style={{background:draft.type===typ?"var(--y)":"#fff"}}>
+                {tt("cv.type"+cap(typ))}
+              </button>
+            ))}
+          </div>
+          <div className="text-xs font-extrabold uppercase mb-1 text-zinc-700">{tt("cv.duration")}</div>
+          <select className="nb-select mb-3" value={draft.duration} onChange={e=>setDraft(d=>({...d,duration:e.target.value}))}>
+            <option value="lt6">{tt("cv.duration_lt6")}</option>
+            <option value="6_24">{tt("cv.duration_6_24")}</option>
+            <option value="gt24">{tt("cv.duration_gt24")}</option>
+          </select>
+          <div className="text-xs font-extrabold uppercase mb-1 text-zinc-700">{tt("cv.scale")}</div>
+          <select className="nb-select mb-3" value={draft.scale} onChange={e=>setDraft(d=>({...d,scale:e.target.value}))}>
+            <option value="Small">{tt("cv.scaleSmall")}</option>
+            <option value="Medium">{tt("cv.scaleMedium")}</option>
+            <option value="Large">{tt("cv.scaleLarge")}</option>
+          </select>
+          <div className="flex gap-2 mt-2">
+            <button onClick={add} className="nb-btn nb-btn-primary">+ {tt("cv.generate")}</button>
+            <button onClick={()=>setEntries([])} className="nb-btn nb-btn-ghost">🗑 {tt("cv.reset")}</button>
+          </div>
+        </div>
+        <div className="lg:col-span-7 space-y-4">
+          <div className="nb-card">
+            <h3 className="font-extrabold uppercase mb-2">{tt("cv.preview")}</h3>
+            {entries.length===0 ? (
+              <p className="text-sm font-semibold text-zinc-600">{tt("cv.previewEmpty")}</p>
+            ) : (
+              <ul className="space-y-4">
+                {entries.map(e=>(
+                  <li key={e.id} className="border-l-4 border-black pl-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-extrabold uppercase">{RULES[e.type].icon} {tt("cv.type"+cap(e.type))}</span>
+                      <button onClick={()=>setEntries(p=>p.filter(x=>x.id!==e.id))} className="nb-btn nb-btn-ghost !py-1 !px-2 !text-xs">🗑</button>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold italic">"{e.proof}"</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {e.skills.map(s=>(
+                        <span key={s} className="nb-skill-chip">✓ {tt("skills."+s)}</span>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {all.length>0 && (
+            <div className="nb-card nb-card-yellow">
+              <h3 className="font-extrabold uppercase mb-2">✨ {tt("cv.skillsLabel")} · {all.length}</h3>
+              <div className="flex flex-wrap gap-2">
+                {all.map(s=><span key={s} className="nb-pill">{tt("skills."+s)}</span>)}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Portfolio({tt,profile,entries,cityId}){
+  const [copied,setCopied]=useState(false);
+  const city=COL.find(c=>c.id===cityId);
+  const all=[...new Set(entries.flatMap(e=>e.skills))];
+  const total=city?city.rent+city.food+city.transport+city.health:0;
+  const dossier=()=>{
+    const L=[];
+    L.push(`ELEVATE — ${tt("portfolio.sectionProfile")}`);
+    L.push(`Origin: ${profile.origin==="rural"?tt("onboarding.originRural"):tt("onboarding.originUrban")}`);
+    L.push(`Grade: ${tt("onboarding.grade"+profile.grade)}`);
+    L.push(`Goal: ${tt("onboarding.goal"+cap(profile.goal||"abroad"))}`);
+    if(city) L.push(`Target: ${city.flag} ${city.city} (${city.country}) — $${total}/mo`);
+    L.push(`Skills: ${all.map(s=>tt("skills."+s)).join(", ")}`);
+    L.push(`Ask: ${tt("portfolio.defaultAsk")}`);
+    return L.join("\n");
+  };
+  const copy=async()=>{
+    try{await navigator.clipboard.writeText(dossier());setCopied(true);setTimeout(()=>setCopied(false),1500);}catch(e){}
+  };
+  return (
+    <section className="space-y-6">
+      <header className="flex items-end justify-between flex-wrap gap-3 nb-no-print">
+        <div>
+          <span className="nb-pill nb-pill-sky">📦 PACKAGING</span>
+          <h2 className="nb-section-title mt-2">{tt("portfolio.title")}</h2>
+          <p className="nb-section-sub mt-2">{tt("portfolio.subtitle")}</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={copy} className="nb-btn nb-btn-primary">📋 {copied?tt("portfolio.copied"):tt("portfolio.copyBtn")}</button>
+          <button onClick={()=>window.print()} className="nb-btn nb-btn-secondary">{tt("portfolio.printBtn")}</button>
+        </div>
+      </header>
+      <article className="nb-portfolio p-6 sm:p-8 rounded-md max-w-4xl mx-auto">
+        <header className="flex items-start justify-between border-b-4 border-black pb-3">
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-widest text-zinc-600">{tt("meta.appName")} · {tt("portfolio.sectionProfile")}</div>
+            <h1 className="text-3xl font-black uppercase">{profile.origin==="rural"?"Rural":"Urban"} · {tt("onboarding.grade"+(profile.grade||"11"))}</h1>
+          </div>
+          <div className="nb-ribbon">SOCIAL LIFT</div>
+        </header>
+        <Sect title={tt("portfolio.sectionProfile")}>
+          <Row label={tt("onboarding.origin")} value={profile.origin==="rural"?tt("onboarding.originRural"):tt("onboarding.originUrban")}/>
+          <Row label={tt("onboarding.grade")} value={tt("onboarding.grade"+profile.grade)}/>
+          <Row label={tt("onboarding.goal")} value={tt("onboarding.goal"+cap(profile.goal||"abroad"))}/>
+        </Sect>
+        {city && (
+          <Sect title={tt("portfolio.sectionGoal")}>
+            <Row label="City" value={city.flag+" "+city.city}/>
+            <Row label="Country" value={city.country}/>
+            <Row label={tt("analytics.total")} value={"$"+total+tt("common.monthly")}/>
+            <Row label={tt("analytics.tuition")} value={city.tuition===0?tt("common.free"):"$"+city.tuition+tt("common.yearly")}/>
+          </Sect>
+        )}
+        <Sect title={tt("portfolio.sectionFinance")}>
+          {(profile.origin==="rural"?GRANTS:GRANTS.filter(g=>!g.tags.includes("rural"))).slice(0,3).map(g=>(
+            <div key={g.id} className="mb-1.5">
+              <div className="font-extrabold">{g.name}</div>
+              <div className="text-xs text-zinc-600 font-bold">{g.country} · {tt("common."+g.coverage)} · ${g.stipendUsd}{tt("common.monthly")}</div>
+            </div>
+          ))}
+        </Sect>
+        <Sect title={tt("portfolio.sectionSkills")}>
+          {entries.length===0 ? <p className="text-sm text-zinc-600 font-semibold italic">— {tt("cv.previewEmpty")}</p> : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-1.5">{all.map(s=><span key={s} className="nb-pill nb-pill-yellow">{tt("skills."+s)}</span>)}</div>
+              <ol className="list-decimal list-inside text-sm space-y-1 font-semibold">{entries.map(e=><li key={e.id}><i>{e.proof}</i></li>)}</ol>
+            </div>
+          )}
+        </Sect>
+        <Sect title={tt("portfolio.sectionAsk")}>
+          <p className="font-semibold">{tt("portfolio.defaultAsk")}</p>
+        </Sect>
+        <footer className="border-t-4 border-black pt-3 mt-4 flex items-center justify-between text-xs font-bold uppercase text-zinc-600">
+          <span>{tt("meta.poweredBy")}</span><span>elevate.app</span>
+        </footer>
+      </article>
+    </section>
+  );
+}
+
+function Sect({title,children}){
+  return (
+    <section className="mt-5">
+      <h2 className="text-sm font-extrabold uppercase tracking-widest text-zinc-700 border-b-2 border-black pb-1 mb-2">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
